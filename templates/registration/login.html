@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block titulo %}Entrar · PetLar{% endblock %}
 {% block conteudo %}
-<h1>Entrar</h1>
-<form method="post" class="card">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button class="btn" type="submit">Entrar</button>
-  <p>Quer adotar? <a href="{% url 'cadastro' %}">Crie seu cadastro</a>.</p>
-</form>
+<div class="autenticacao">
+  <h1>Entrar</h1>
+  <p class="lead">Acesse com seu usuário e senha.</p>
+  <form method="post" class="painel">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+  <p>Ainda não tem conta? <a href="{% url 'cadastro' %}">Crie seu cadastro de adotante</a>.</p>
+</div>
 {% endblock %}

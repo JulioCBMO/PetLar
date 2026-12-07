@@ -1,53 +1,76 @@
 {% extends "base.html" %}
 {% block titulo %}Pedido #{{ pedido.pk }} · PetLar{% endblock %}
 {% block conteudo %}
-<h1>Pedido #{{ pedido.pk }}</h1>
-<div class="card">
-  <p><strong>Animal:</strong> {{ pedido.animal.nome }} ({{ pedido.animal.get_especie_display }}, {{ pedido.animal.get_porte_display }})</p>
-  <p><strong>Adotante:</strong> {{ pedido.adotante }}</p>
-  <p><strong>Situação:</strong> {{ pedido.get_status_display }}</p>
+<h1>Pedido #{{ pedido.pk }}: {{ pedido.animal.nome }}</h1>
+<p class="lead"><span class="selo s-{{ pedido.status }}">{{ pedido.get_status_display }}</span></p>
+
+{% if pedido.status == "negado" %}
+<div class="painel negado">Este pedido foi negado e o animal voltou para a lista de disponíveis.</div>
+{% else %}
+<ol class="trilha">
+  <li class="feito">Solicitado</li>
+  <li class="{% if pedido.status == 'aguardando_vistoria' %}atual{% else %}feito{% endif %}">Vistoria</li>
+  <li class="{% if pedido.status == 'aprovado' or pedido.status == 'concluido' %}feito{% endif %}">Aprovado</li>
+  <li class="{% if pedido.status == 'concluido' %}feito{% elif pedido.status == 'aprovado' %}atual{% endif %}">Concluído</li>
+</ol>
+{% endif %}
+
+<div class="painel">
+  <dl class="detalhe-grade" style="margin:0">
+    <div><dt>Animal</dt><dd>{{ pedido.animal.nome }}, {{ pedido.animal.get_especie_display }} de porte {{ pedido.animal.get_porte_display|lower }}</dd></div>
+    <div><dt>Adotante</dt><dd>{{ pedido.adotante }}</dd></div>
+  </dl>
 </div>
 
 <h2>Vistorias</h2>
 {% for v in vistorias %}
-<div class="card">
-  <p>Agendada para {{ v.agendada_para|date:"d/m/Y H:i" }} · voluntário {{ v.voluntario.get_username }}</p>
+<div class="painel">
+  <p style="margin:0 0 .5rem"><strong>{{ v.agendada_para|date:"d/m/Y H:i" }}</strong>, com o voluntário {{ v.voluntario.get_username }}</p>
   {% if v.tem_parecer %}
-    <p><strong>Parecer:</strong> {{ v.get_parecer_display }}</p>
-    {% if v.observacoes %}<p>{{ v.observacoes }}</p>{% endif %}
+    <p style="margin:0 0 .4rem">Parecer: <span class="selo s-{{ v.parecer }}">{{ v.get_parecer_display }}</span></p>
+    {% if v.observacoes %}<p style="margin:0">{{ v.observacoes }}</p>{% endif %}
   {% elif eh_voluntario and aguardando %}
     <form method="post" action="{% url 'vistoria_parecer' v.pk %}">{% csrf_token %}
-      <select name="parecer">
-        {% for valor, rotulo in pareceres %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
-      </select>
-      <textarea name="observacoes" placeholder="Observações"></textarea>
+      <p>
+        <label>Parecer
+          <select name="parecer">
+            {% for valor, rotulo in pareceres %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
+          </select>
+        </label>
+      </p>
+      <p><label>Observações<textarea name="observacoes" placeholder="O que você viu na casa?"></textarea></label></p>
       <button class="btn" type="submit">Registrar parecer</button>
     </form>
   {% else %}
-    <p>Parecer ainda não registrado.</p>
+    <p style="margin:0">Parecer ainda não registrado.</p>
   {% endif %}
 </div>
 {% empty %}
-<p>Nenhuma vistoria agendada.</p>
+<div class="vazio"><p>Nenhuma vistoria agendada.</p></div>
 {% endfor %}
 
 {% if eh_voluntario %}
-<form method="post" action="{% url 'vistoria_agendar' pedido.pk %}" class="card">{% csrf_token %}
-  <label>Agendar vistoria: <input type="datetime-local" name="agendada_para" required></label>
-  <button class="btn" type="submit">Agendar</button>
+<form method="post" action="{% url 'vistoria_agendar' pedido.pk %}" class="painel linha-form">{% csrf_token %}
+  <label for="agendada_para" style="margin:0">Nova vistoria</label>
+  <input id="agendada_para" type="datetime-local" name="agendada_para" required>
+  <button class="btn btn-sec" type="submit">Agendar</button>
 </form>
 {% endif %}
 
 {% if eh_coordenador %}
-<div class="card">
+<h2>Decisão</h2>
+<div class="painel acoes">
   {% if aguardando %}
-    <form method="post" action="{% url 'pedido_aprovar' pedido.pk %}" style="display:inline">{% csrf_token %}<button class="btn" type="submit">Aprovar</button></form>
-    <form method="post" action="{% url 'pedido_negar' pedido.pk %}" style="display:inline">{% csrf_token %}<button class="btn perigo" type="submit">Negar</button></form>
+    <form method="post" action="{% url 'pedido_aprovar' pedido.pk %}">{% csrf_token %}<button class="btn" type="submit">Aprovar</button></form>
+    <form method="post" action="{% url 'pedido_negar' pedido.pk %}">{% csrf_token %}<button class="btn perigo" type="submit">Negar</button></form>
   {% endif %}
   {% if pedido.status == "aprovado" %}
     <form method="post" action="{% url 'pedido_concluir' pedido.pk %}">{% csrf_token %}<button class="btn" type="submit">Concluir adoção</button></form>
   {% endif %}
+  {% if not aguardando and pedido.status != "aprovado" %}
+    <span>Este pedido já foi encerrado.</span>
+  {% endif %}
 </div>
 {% endif %}
-<p><a href="{% url 'pedido_lista' %}">← Voltar aos pedidos</a></p>
+<p><a href="{% url 'pedido_lista' %}">Voltar aos pedidos</a></p>
 {% endblock %}

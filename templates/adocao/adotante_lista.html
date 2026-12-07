@@ -2,23 +2,29 @@
 {% block titulo %}Adotantes · PetLar{% endblock %}
 {% block conteudo %}
 <h1>Adotantes</h1>
-<table>
-  <tr><th>Nome</th><th>Situação</th><th>Bloquear</th></tr>
-  {% for a in adotantes %}
-  <tr>
-    <td>{{ a }}</td>
-    <td>{% if a.bloqueado %}Bloqueado — {{ a.motivo_bloqueio }}{% else %}Ativo{% endif %}</td>
-    <td>
-      {% if not a.bloqueado %}
-      <form method="post" action="{% url 'adotante_bloquear' a.pk %}">{% csrf_token %}
-        <input name="motivo" placeholder="Motivo (devolveu / maltratou…)" required>
-        <button class="btn perigo" type="submit">Bloquear</button>
-      </form>
-      {% endif %}
-    </td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="3">Nenhum adotante cadastrado.</td></tr>
-  {% endfor %}
-</table>
+<p class="lead">Bloqueie quem devolveu ou maltratou um animal. Um adotante bloqueado não consegue solicitar novas adoções.</p>
+<div class="tabela">
+  <table>
+    <tr><th>Nome</th><th>Situação</th><th>Bloqueio</th></tr>
+    {% for a in adotantes %}
+    <tr>
+      <td><strong>{{ a }}</strong></td>
+      <td>
+        {% if a.bloqueado %}<span class="selo s-negado">Bloqueado</span> {{ a.motivo_bloqueio }}
+        {% else %}<span class="selo s-concluido">Ativo</span>{% endif %}
+      </td>
+      <td>
+        {% if not a.bloqueado %}
+        <form method="post" action="{% url 'adotante_bloquear' a.pk %}" class="linha-form">{% csrf_token %}
+          <input type="text" name="motivo" placeholder="Motivo: devolveu, maltratou..." required>
+          <button class="btn perigo btn-sm" type="submit">Bloquear</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Nenhum adotante cadastrado.</td></tr>
+    {% endfor %}
+  </table>
+</div>
 {% endblock %}

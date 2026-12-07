@@ -2,18 +2,23 @@
 {% block titulo %}Pedidos · PetLar{% endblock %}
 {% block conteudo %}
 <h1>Pedidos de adoção</h1>
+<p class="lead">Abra um pedido para agendar a vistoria, registrar o parecer ou decidir.</p>
 {% if pedidos %}
-<table>
-  <tr><th>#</th><th>Animal</th><th>Adotante</th><th>Situação</th><th></th></tr>
-  {% for p in pedidos %}
-  <tr>
-    <td>{{ p.pk }}</td><td>{{ p.animal.nome }}</td><td>{{ p.adotante }}</td>
-    <td>{{ p.get_status_display }}</td>
-    <td><a href="{% url 'pedido_detalhe' p.pk %}">Abrir</a></td>
-  </tr>
-  {% endfor %}
-</table>
+<div class="tabela">
+  <table>
+    <tr><th>Nº</th><th>Animal</th><th>Adotante</th><th>Situação</th><th></th></tr>
+    {% for p in pedidos %}
+    <tr>
+      <td>{{ p.pk }}</td>
+      <td><strong>{{ p.animal.nome }}</strong></td>
+      <td>{{ p.adotante }}</td>
+      <td><span class="selo s-{{ p.status }}">{{ p.get_status_display }}</span></td>
+      <td><a class="btn btn-sec btn-sm" href="{% url 'pedido_detalhe' p.pk %}">Abrir</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
 {% else %}
-<p>Nenhum pedido registrado.</p>
+<div class="vazio"><p>Nenhum pedido registrado.</p></div>
 {% endif %}
 {% endblock %}

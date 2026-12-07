@@ -3,45 +3,187 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block titulo %}PetLar{% endblock %}</title>
   <style>
-    :root { --cor:#2f6f4f; --fundo:#f6f4ef; --borda:#d9d5ca; }
-    body { font-family: system-ui, sans-serif; background:var(--fundo); margin:0; color:#222; }
-    nav { background:var(--cor); padding:.7rem 1rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
-    nav a, nav button { color:#fff; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; }
-    nav form { margin-left:auto; }
-    main { max-width:60rem; margin:1.5rem auto; padding:0 1rem; }
-    table { width:100%; border-collapse:collapse; background:#fff; }
-    th, td { border:1px solid var(--borda); padding:.5rem; text-align:left; vertical-align:top; }
-    .msg { padding:.7rem 1rem; border-radius:.4rem; margin-bottom:.6rem; }
-    .msg.success { background:#d9f0e1; } .msg.error { background:#f8d9d6; }
-    .btn { background:var(--cor); color:#fff; border:0; padding:.4rem .8rem; border-radius:.3rem; cursor:pointer; }
-    .btn.perigo { background:#a33; }
-    .card { background:#fff; border:1px solid var(--borda); border-radius:.5rem; padding:1rem; margin-bottom:1rem; }
-    input, select, textarea { padding:.35rem; font:inherit; }
+    :root {
+      --tinta: #10302f; --tinta-2: #1b4745;
+      --fundo: #eef2f0; --papel: #ffffff; --linha: #d3ddda;
+      --texto: #17211f; --suave: #566763; --link: #0d5a56; --foco: #1668c7;
+      --ouro: #f4b81c; --ouro-forte: #dba000; --perigo: #b3261e;
+      --cao: #2f6fb0; --gato: #7b5aa6; --outro: #3f8a55;
+      --fonte: "Segoe UI Variable Display", "Avenir Next", "Nunito", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --tinta: #0a1f1e; --tinta-2: #153634;
+        --fundo: #0e1918; --papel: #162624; --linha: #2a403d;
+        --texto: #e7f0ee; --suave: #9db3ae; --link: #7fd6cf; --foco: #ffd24d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--fonte); background: var(--fundo); color: var(--texto); line-height: 1.55; }
+    a { color: var(--link); }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.15; margin: 0 0 .4rem; }
+    h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -.015em; margin: 1.8rem 0 .7rem; }
+    h3 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+    :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+    /* ---------- barra superior ---------- */
+    .topo { background: var(--tinta); position: sticky; top: 0; z-index: 10; }
+    .topo-in { max-width: 68rem; margin: 0 auto; padding: .6rem 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .marca { display: flex; align-items: center; gap: .55rem; color: #fff; text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; }
+    .marca-selo { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--ouro); font-size: 1.05rem; }
+    .menu { display: flex; gap: .2rem; flex-wrap: wrap; }
+    .menu a { color: #cfe3df; text-decoration: none; padding: .4rem .85rem; border-radius: 999px; font-weight: 600; font-size: .95rem; transition: background .15s; }
+    .menu a:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .menu a.ativo { background: var(--ouro); color: var(--tinta); }
+    .conta { margin-left: auto; display: flex; align-items: center; gap: .6rem; color: #cfe3df; font-size: .92rem; }
+    .conta form { margin: 0; }
+    .conta button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .3rem .85rem; font: inherit; font-size: .9rem; cursor: pointer; }
+    .conta button:hover { background: rgba(255,255,255,.12); }
+
+    main { max-width: 68rem; margin: 1.6rem auto 3rem; padding: 0 1rem; }
+    .lead { color: var(--suave); margin: 0 0 1.4rem; max-width: 42rem; }
+    .rodape { text-align: center; color: var(--suave); font-size: .88rem; padding: 1.5rem 1rem 2rem; }
+
+    /* ---------- avisos ---------- */
+    .aviso { display: flex; gap: .7rem; align-items: flex-start; padding: .75rem 1rem; margin-bottom: .7rem; border-radius: 12px; background: var(--papel); border: 1px solid var(--linha); border-left-width: 6px; }
+    .aviso::before { flex: none; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; color: #fff; font-weight: 800; font-size: .85rem; }
+    .aviso.success { border-left-color: #2e8b57; } .aviso.success::before { content: "✓"; background: #2e8b57; }
+    .aviso.error { border-left-color: var(--perigo); } .aviso.error::before { content: "!"; background: var(--perigo); }
+
+    /* ---------- botões ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 0; border-radius: 999px; padding: .55rem 1.15rem; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; background: var(--ouro); color: var(--tinta); transition: background .15s; }
+    .btn:hover { background: var(--ouro-forte); }
+    .btn-sec { background: var(--tinta); color: #fff; } .btn-sec:hover { background: var(--tinta-2); }
+    .btn.perigo { background: var(--perigo); color: #fff; } .btn.perigo:hover { background: #8f1c16; }
+    .btn-sm { padding: .35rem .85rem; font-size: .9rem; }
+    .acoes { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+    .acoes form { margin: 0; }
+
+    /* ---------- painéis e formulários ---------- */
+    .painel { background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; padding: 1.1rem 1.3rem; margin-bottom: 1rem; }
+    form p { margin: 0 0 .9rem; }
+    label { display: block; font-weight: 600; margin-bottom: .25rem; }
+    input, select, textarea { font: inherit; color: var(--texto); background: var(--papel); border: 1px solid var(--linha); border-radius: 10px; padding: .5rem .7rem; max-width: 100%; }
+    input[type=text], input[type=password], input[type=number], textarea, select { width: 100%; max-width: 30rem; }
+    input:focus, select:focus, textarea:focus { border-color: var(--foco); }
+    textarea { min-height: 5.5rem; }
+    .helptext, .helptext ul { color: var(--suave); font-size: .88rem; }
+    .errorlist { color: var(--perigo); list-style: none; padding: 0; margin: 0 0 .4rem; font-weight: 600; }
+    .filtros { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+    .filtros p, .filtros .campo { margin: 0; }
+    .filtros select { width: auto; min-width: 11rem; }
+    .linha-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .linha-form input, .linha-form select { width: auto; }
+    .autenticacao { max-width: 26rem; margin: 2rem auto; }
+
+    /* ---------- tabelas e selos ---------- */
+    .tabela { overflow-x: auto; background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: .88rem; color: var(--suave); font-weight: 700; padding: .75rem .95rem; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+    td { padding: .75rem .95rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .selo { display: inline-block; padding: .12rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #e3eae8; color: #2c3b38; white-space: nowrap; }
+    .s-aguardando_vistoria { background: #fff0c2; color: #6b4a00; }
+    .s-aprovado { background: #d9eafe; color: #0f3f78; }
+    .s-negado, .s-desfavoravel { background: #fde0dd; color: #8c1d18; }
+    .s-concluido, .s-favoravel { background: #d6f0de; color: #14532d; }
+    .vazio { text-align: center; padding: 2.5rem 1rem; color: var(--suave); background: var(--papel); border: 1px dashed var(--linha); border-radius: 16px; }
+    .vazio p { margin: 0 0 .8rem; }
+
+    /* ---------- fichas de animais (plaquinha de coleira) ---------- */
+    .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+    .ficha { --esp: var(--outro); position: relative; display: flex; flex-direction: column; background: var(--papel); border: 1px solid var(--linha); border-top: 7px solid var(--esp); border-radius: 22px 22px 16px 16px; padding: 1.9rem 1.15rem 1.1rem; }
+    .ficha[data-especie="cao"] { --esp: var(--cao); }
+    .ficha[data-especie="gato"] { --esp: var(--gato); }
+    .ficha::before { content: ""; position: absolute; top: .55rem; left: 50%; width: .95rem; height: .95rem; margin-left: -.475rem; border-radius: 50%; background: var(--fundo); border: 2px solid var(--linha); }
+    .ficha-topo { display: flex; align-items: center; gap: .8rem; margin-bottom: .7rem; }
+    .ficha-bicho { flex: none; display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border-radius: 50%; font-size: 1.8rem; background: color-mix(in srgb, var(--esp) 16%, var(--papel)); }
+    .chips { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .3rem; }
+    .chip { font-size: .8rem; font-weight: 700; padding: .05rem .6rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--esp) 55%, var(--papel)); color: var(--texto); }
+    .ficha-idade { margin: 0 0 .3rem; font-weight: 700; }
+    .ficha-saude { margin: 0 0 1rem; color: var(--suave); font-size: .93rem; flex: 1; }
+    .ficha .acoes form { width: 100%; }
+    .ficha .btn { width: 100%; }
+
+    /* ---------- início ---------- */
+    .hero { position: relative; overflow: hidden; background: var(--tinta); color: #fff; border-radius: 24px; padding: 2rem 1.7rem; margin-bottom: 1.5rem; }
+    .hero h1 { color: #fff; }
+    .hero p { color: #cfe3df; max-width: 36rem; margin: 0 0 1.2rem; }
+    .hero::after { content: "🐾"; position: absolute; right: -.4rem; bottom: -1.6rem; font-size: 9rem; opacity: .1; }
+    .passos { list-style: none; counter-reset: passo; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; padding: 0; margin: 0; }
+    .passos li { counter-increment: passo; background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; padding: 1rem; }
+    .passos li::before { content: counter(passo); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-bottom: .5rem; border-radius: 50%; background: var(--ouro); color: var(--tinta); font-weight: 800; }
+    .passos strong { display: block; }
+    .passos span { color: var(--suave); font-size: .92rem; }
+
+    /* ---------- acompanhamento do pedido ---------- */
+    .trilha { list-style: none; display: flex; padding: 0; margin: 1.2rem 0 1.6rem; }
+    .trilha li { flex: 1; position: relative; text-align: center; padding-top: 1.9rem; font-size: .92rem; font-weight: 600; color: var(--suave); }
+    .trilha li::before { content: ""; position: absolute; top: 0; left: 50%; width: 1.35rem; height: 1.35rem; margin-left: -.675rem; border-radius: 50%; background: var(--papel); border: 3px solid var(--linha); z-index: 1; }
+    .trilha li::after { content: ""; position: absolute; top: .56rem; left: -50%; width: 100%; height: 3px; background: var(--linha); }
+    .trilha li:first-child::after { display: none; }
+    .trilha li.feito { color: var(--texto); }
+    .trilha li.feito::before { background: var(--tinta-2); border-color: var(--tinta-2); }
+    .trilha li.feito::after { background: var(--tinta-2); }
+    .trilha li.atual { color: var(--texto); }
+    .trilha li.atual::before { background: var(--ouro); border-color: var(--ouro); }
+    .trilha li.atual::after { background: var(--tinta-2); }
+    .detalhe-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .detalhe-grade dt { color: var(--suave); font-size: .88rem; font-weight: 700; }
+    .detalhe-grade dd { margin: 0 0 .3rem; font-weight: 600; }
+    .painel.negado { border-left: 6px solid var(--perigo); }
+
+    /* ---------- relatório ---------- */
+    .barras { list-style: none; padding: 0; margin: 0; }
+    .barras li { display: grid; grid-template-columns: 7rem 1fr 2.5rem; gap: .8rem; align-items: center; padding: .4rem 0; font-weight: 600; }
+    progress { width: 100%; height: .9rem; border-radius: 999px; overflow: hidden; border: 0; background: var(--linha); accent-color: var(--tinta-2); }
+    progress::-webkit-progress-bar { background: var(--linha); }
+    progress::-webkit-progress-value { background: var(--tinta-2); }
+    progress::-moz-progress-bar { background: var(--tinta-2); }
+    .total { margin: .8rem 0 0; padding-top: .8rem; border-top: 1px solid var(--linha); font-weight: 800; }
+
+    @media (max-width: 40rem) {
+      .conta { margin-left: 0; width: 100%; justify-content: space-between; }
+      .trilha li { font-size: .8rem; }
+      .barras li { grid-template-columns: 5rem 1fr 2rem; }
+    }
   </style>
 </head>
 <body>
-<nav>
-  <a href="{% url 'inicio' %}"><strong>🐾 PetLar</strong></a>
-  {% if user.is_authenticated %}
-    <a href="{% url 'animal_lista' %}">Animais</a>
-    {% if eh_adotante %}<a href="{% url 'meus_pedidos' %}">Meus pedidos</a>{% endif %}
-    {% if eh_voluntario or eh_coordenador %}<a href="{% url 'pedido_lista' %}">Pedidos</a>{% endif %}
-    {% if eh_coordenador %}
-      <a href="{% url 'animal_criar' %}">Cadastrar animal</a>
-      <a href="{% url 'adotante_lista' %}">Adotantes</a>
-      <a href="{% url 'relatorio_adocoes' %}">Relatório</a>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="{% url 'inicio' %}"><span class="marca-selo">🐾</span>PetLar</a>
+    {% if user.is_authenticated %}
+    <nav class="menu" aria-label="Principal">
+      <a href="{% url 'animal_lista' %}" class="{% if request.resolver_match.url_name == 'animal_lista' %}ativo{% endif %}">Animais</a>
+      {% if eh_adotante %}<a href="{% url 'meus_pedidos' %}" class="{% if request.resolver_match.url_name == 'meus_pedidos' %}ativo{% endif %}">Meus pedidos</a>{% endif %}
+      {% if eh_voluntario or eh_coordenador %}<a href="{% url 'pedido_lista' %}" class="{% if request.resolver_match.url_name == 'pedido_lista' or request.resolver_match.url_name == 'pedido_detalhe' %}ativo{% endif %}">Pedidos</a>{% endif %}
+      {% if eh_coordenador %}
+        <a href="{% url 'animal_criar' %}" class="{% if request.resolver_match.url_name == 'animal_criar' %}ativo{% endif %}">Cadastrar animal</a>
+        <a href="{% url 'adotante_lista' %}" class="{% if request.resolver_match.url_name == 'adotante_lista' %}ativo{% endif %}">Adotantes</a>
+        <a href="{% url 'relatorio_adocoes' %}" class="{% if request.resolver_match.url_name == 'relatorio_adocoes' %}ativo{% endif %}">Relatório</a>
+      {% endif %}
+    </nav>
+    <div class="conta">
+      <span>{{ user.first_name|default:user.get_username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+    </div>
+    {% else %}
+    <nav class="menu" aria-label="Principal">
+      <a href="{% url 'login' %}">Entrar</a>
+      <a href="{% url 'cadastro' %}">Quero adotar</a>
+    </nav>
     {% endif %}
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sair ({{ user.get_username }})</button></form>
-  {% else %}
-    <a href="{% url 'login' %}">Entrar</a>
-    <a href="{% url 'cadastro' %}">Quero adotar</a>
-  {% endif %}
-</nav>
+  </div>
+</header>
 <main>
-  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% for m in messages %}<div class="aviso {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
   {% block conteudo %}{% endblock %}
 </main>
+<footer class="rodape">PetLar: adoção responsável, com vistoria antes da entrega.</footer>
 </body>
 </html>

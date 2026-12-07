@@ -1,16 +1,27 @@
 {% extends "base.html" %}
 {% block conteudo %}
-<h1>Olá, {{ user.first_name|default:user.get_username }}!</h1>
-<div class="card">
+<section class="hero">
+  <h1>Olá, {{ user.first_name|default:user.get_username }}!</h1>
   {% if eh_coordenador %}
-    <p><strong>Coordenador:</strong> cadastre animais, decida os pedidos, conclua adoções, bloqueie adotantes e consulte o relatório.</p>
+    <p>Você coordena as adoções: cadastre animais, decida os pedidos, conclua as entregas e acompanhe os números da ONG.</p>
+  {% elif eh_voluntario %}
+    <p>Você faz as vistorias: agende a visita à casa de quem quer adotar e registre o que viu.</p>
+  {% elif eh_adotante %}
+    <p>Encontre um animal que combine com a sua casa, solicite a adoção e acompanhe cada etapa.</p>
   {% endif %}
-  {% if eh_voluntario %}
-    <p><strong>Voluntário:</strong> agende vistorias e registre o parecer de cada uma na tela de pedidos.</p>
-  {% endif %}
-  {% if eh_adotante %}
-    <p><strong>Adotante:</strong> consulte os animais disponíveis, solicite adoção e acompanhe seus pedidos.</p>
-  {% endif %}
-</div>
-<p><a class="btn" href="{% url 'animal_lista' %}">Ver animais disponíveis</a></p>
+  <div class="acoes">
+    <a class="btn" href="{% url 'animal_lista' %}">Ver animais disponíveis</a>
+    {% if eh_adotante %}<a class="btn btn-sec" href="{% url 'meus_pedidos' %}">Meus pedidos</a>{% endif %}
+    {% if eh_voluntario or eh_coordenador %}<a class="btn btn-sec" href="{% url 'pedido_lista' %}">Pedidos de adoção</a>{% endif %}
+    {% if eh_coordenador %}<a class="btn btn-sec" href="{% url 'relatorio_adocoes' %}">Relatório</a>{% endif %}
+  </div>
+</section>
+
+<h2>Como a adoção funciona</h2>
+<ol class="passos">
+  <li><strong>Solicitação</strong><span>O adotante escolhe um animal disponível e pede a adoção.</span></li>
+  <li><strong>Vistoria</strong><span>Um voluntário visita a casa e registra o parecer.</span></li>
+  <li><strong>Decisão</strong><span>A coordenação aprova ou nega. Sem parecer favorável, não há aprovação.</span></li>
+  <li><strong>Entrega</strong><span>A adoção é concluída e o animal fica registrado com o novo tutor.</span></li>
+</ol>
 {% endblock %}

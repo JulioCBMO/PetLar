@@ -2,21 +2,25 @@
 {% block titulo %}Relatório · PetLar{% endblock %}
 {% block conteudo %}
 <h1>Adoções concluídas por espécie</h1>
-<form method="get" class="card">
-  {{ form.inicio.label_tag }} {{ form.inicio }}
-  {{ form.fim.label_tag }} {{ form.fim }}
-  <button class="btn" type="submit">Consultar</button>
+<p class="lead">Escolha um período para prestar contas e planejar campanhas.</p>
+<form method="get" class="painel filtros">
+  <div class="campo">{{ form.inicio.label_tag }} {{ form.inicio }}</div>
+  <div class="campo">{{ form.fim.label_tag }} {{ form.fim }}</div>
+  <button class="btn btn-sec" type="submit">Consultar</button>
   {{ form.errors }}
 </form>
 {% if linhas is not None %}
   {% if linhas %}
-  <table>
-    <tr><th>Espécie</th><th>Adoções concluídas</th></tr>
-    {% for rotulo, n in linhas %}<tr><td>{{ rotulo }}</td><td>{{ n }}</td></tr>{% endfor %}
-    <tr><th>Total</th><th>{{ total }}</th></tr>
-  </table>
+  <div class="painel">
+    <ul class="barras">
+      {% for rotulo, n in linhas %}
+      <li><span>{{ rotulo }}</span><progress max="{{ total }}" value="{{ n }}"></progress><span>{{ n }}</span></li>
+      {% endfor %}
+    </ul>
+    <p class="total">Total: {{ total }}</p>
+  </div>
   {% else %}
-  <p>Nenhuma adoção concluída no período.</p>
+  <div class="vazio"><p>Nenhuma adoção concluída no período.</p></div>
   {% endif %}
 {% endif %}
 {% endblock %}
