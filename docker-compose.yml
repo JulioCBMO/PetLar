@@ -1,0 +1,12 @@
+# Um comando sobe tudo:  docker compose up
+# Sistema em http://localhost:8000
+# Nenhuma variável é obrigatória: os valores abaixo têm padrão que funciona.
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-insecure-key-change-me}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
