@@ -1,0 +1,62 @@
+# Instalar em TODA máquina de integrante:
+#   pre-commit install --install-hooks
+# Atualizar versões: pre-commit autoupdate
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.0
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  # Exporta o conjunto exato travado no uv.lock (o pip-audit não lê uv.lock)
+  # e só então audita. Hooks rodam na ordem em que aparecem neste arquivo.
+  - repo: local
+    hooks:
+      - id: uv-export-audit
+        name: exporta uv.lock para auditoria
+        entry: uv export --format requirements.txt --no-dev --no-emit-project --no-hashes --output-file requirements-audit.txt
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  - repo: https://github.com/pypa/pip-audit
+    rev: v2.9.0
+    hooks:
+      - id: pip-audit
+        args: ["-r", "requirements-audit.txt"]
+        always_run: true
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+
+  - repo: local
+    hooks:
+      - id: django-check
+        name: django check
+        entry: uv run manage.py check
+        language: system
+        pass_filenames: false
+
+      - id: django-migrations
+        name: migrations pendentes
+        entry: uv run manage.py makemigrations --check
+        language: system
+        pass_filenames: false
+
+      - id: cobertura-executar
+        name: cobertura de testes (executar)
+        entry: uv run coverage run manage.py test
+        language: system
+        pass_filenames: false
+
+      - id: cobertura
+        name: cobertura de testes (relatorio, minimo 95 por cento)
+        entry: uv run coverage report
+        language: system
+        pass_filenames: false

@@ -1,0 +1,34 @@
+[project]
+name = "petlar"
+version = "0.1.0"
+description = "PetLar: organiza a adoção de animais de uma ONG, com vistoria obrigatória."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2",
+]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.6",
+    "pre-commit>=4.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*", "*/tests/*", "manage.py",
+    "*/settings*", "*/wsgi.py", "*/asgi.py", "*/venv/*", "*/.venv/*",
+]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
