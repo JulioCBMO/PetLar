@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Relatório · PetLar{% endblock %}
+{% block conteudo %}
+<h1>Adoções concluídas por espécie</h1>
+<form method="get" class="card">
+  {{ form.inicio.label_tag }} {{ form.inicio }}
+  {{ form.fim.label_tag }} {{ form.fim }}
+  <button class="btn" type="submit">Consultar</button>
+  {{ form.errors }}
+</form>
+{% if linhas is not None %}
+  {% if linhas %}
+  <table>
+    <tr><th>Espécie</th><th>Adoções concluídas</th></tr>
+    {% for rotulo, n in linhas %}<tr><td>{{ rotulo }}</td><td>{{ n }}</td></tr>{% endfor %}
+    <tr><th>Total</th><th>{{ total }}</th></tr>
+  </table>
+  {% else %}
+  <p>Nenhuma adoção concluída no período.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

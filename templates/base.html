@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}PetLar{% endblock %}</title>
+  <style>
+    :root { --cor:#2f6f4f; --fundo:#f6f4ef; --borda:#d9d5ca; }
+    body { font-family: system-ui, sans-serif; background:var(--fundo); margin:0; color:#222; }
+    nav { background:var(--cor); padding:.7rem 1rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+    nav a, nav button { color:#fff; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; }
+    nav form { margin-left:auto; }
+    main { max-width:60rem; margin:1.5rem auto; padding:0 1rem; }
+    table { width:100%; border-collapse:collapse; background:#fff; }
+    th, td { border:1px solid var(--borda); padding:.5rem; text-align:left; vertical-align:top; }
+    .msg { padding:.7rem 1rem; border-radius:.4rem; margin-bottom:.6rem; }
+    .msg.success { background:#d9f0e1; } .msg.error { background:#f8d9d6; }
+    .btn { background:var(--cor); color:#fff; border:0; padding:.4rem .8rem; border-radius:.3rem; cursor:pointer; }
+    .btn.perigo { background:#a33; }
+    .card { background:#fff; border:1px solid var(--borda); border-radius:.5rem; padding:1rem; margin-bottom:1rem; }
+    input, select, textarea { padding:.35rem; font:inherit; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="{% url 'inicio' %}"><strong>🐾 PetLar</strong></a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'animal_lista' %}">Animais</a>
+    {% if eh_adotante %}<a href="{% url 'meus_pedidos' %}">Meus pedidos</a>{% endif %}
+    {% if eh_voluntario or eh_coordenador %}<a href="{% url 'pedido_lista' %}">Pedidos</a>{% endif %}
+    {% if eh_coordenador %}
+      <a href="{% url 'animal_criar' %}">Cadastrar animal</a>
+      <a href="{% url 'adotante_lista' %}">Adotantes</a>
+      <a href="{% url 'relatorio_adocoes' %}">Relatório</a>
+    {% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sair ({{ user.get_username }})</button></form>
+  {% else %}
+    <a href="{% url 'login' %}">Entrar</a>
+    <a href="{% url 'cadastro' %}">Quero adotar</a>
+  {% endif %}
+</nav>
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</main>
+</body>
+</html>

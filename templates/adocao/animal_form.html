@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Cadastrar animal · PetLar{% endblock %}
+{% block conteudo %}
+<h1>Cadastrar animal</h1>
+<form method="post" class="card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn" type="submit">Salvar</button>
+</form>
+{% endblock %}

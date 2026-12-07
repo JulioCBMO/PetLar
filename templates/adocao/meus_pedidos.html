@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Meus pedidos · PetLar{% endblock %}
+{% block conteudo %}
+<h1>Meus pedidos</h1>
+{% if pedidos %}
+<table>
+  <tr><th>Animal</th><th>Situação</th><th>Solicitado em</th></tr>
+  {% for p in pedidos %}
+  <tr><td>{{ p.animal.nome }}</td><td>{{ p.get_status_display }}</td><td>{{ p.criado_em|date:"d/m/Y H:i" }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Você ainda não fez nenhum pedido. <a href="{% url 'animal_lista' %}">Veja os animais disponíveis</a>.</p>
+{% endif %}
+{% endblock %}

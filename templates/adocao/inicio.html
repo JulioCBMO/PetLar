@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Olá, {{ user.first_name|default:user.get_username }}!</h1>
+<div class="card">
+  {% if eh_coordenador %}
+    <p><strong>Coordenador:</strong> cadastre animais, decida os pedidos, conclua adoções, bloqueie adotantes e consulte o relatório.</p>
+  {% endif %}
+  {% if eh_voluntario %}
+    <p><strong>Voluntário:</strong> agende vistorias e registre o parecer de cada uma na tela de pedidos.</p>
+  {% endif %}
+  {% if eh_adotante %}
+    <p><strong>Adotante:</strong> consulte os animais disponíveis, solicite adoção e acompanhe seus pedidos.</p>
+  {% endif %}
+</div>
+<p><a class="btn" href="{% url 'animal_lista' %}">Ver animais disponíveis</a></p>
+{% endblock %}

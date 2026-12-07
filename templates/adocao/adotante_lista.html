@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Adotantes · PetLar{% endblock %}
+{% block conteudo %}
+<h1>Adotantes</h1>
+<table>
+  <tr><th>Nome</th><th>Situação</th><th>Bloquear</th></tr>
+  {% for a in adotantes %}
+  <tr>
+    <td>{{ a }}</td>
+    <td>{% if a.bloqueado %}Bloqueado — {{ a.motivo_bloqueio }}{% else %}Ativo{% endif %}</td>
+    <td>
+      {% if not a.bloqueado %}
+      <form method="post" action="{% url 'adotante_bloquear' a.pk %}">{% csrf_token %}
+        <input name="motivo" placeholder="Motivo (devolveu / maltratou…)" required>
+        <button class="btn perigo" type="submit">Bloquear</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="3">Nenhum adotante cadastrado.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

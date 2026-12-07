@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Animais · PetLar{% endblock %}
+{% block conteudo %}
+<h1>Animais disponíveis</h1>
+<form method="get" class="card">
+  {{ form.especie.label_tag }} {{ form.especie }}
+  {{ form.porte.label_tag }} {{ form.porte }}
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+{% if animais %}
+<table>
+  <tr><th>Nome</th><th>Espécie</th><th>Porte</th><th>Idade</th><th>Saúde</th><th></th></tr>
+  {% for a in animais %}
+  <tr>
+    <td>{{ a.nome }}</td><td>{{ a.get_especie_display }}</td><td>{{ a.get_porte_display }}</td>
+    <td>{{ a.idade_meses }} meses</td><td>{{ a.saude }}</td>
+    <td>
+      {% if eh_adotante %}
+      <form method="post" action="{% url 'animal_solicitar' a.pk %}">{% csrf_token %}
+        <button class="btn" type="submit">Quero adotar</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>Nenhum animal disponível com esses filtros.</p>
+{% endif %}
+{% endblock %}

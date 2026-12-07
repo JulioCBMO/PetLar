@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido #{{ pedido.pk }} · PetLar{% endblock %}
+{% block conteudo %}
+<h1>Pedido #{{ pedido.pk }}</h1>
+<div class="card">
+  <p><strong>Animal:</strong> {{ pedido.animal.nome }} ({{ pedido.animal.get_especie_display }}, {{ pedido.animal.get_porte_display }})</p>
+  <p><strong>Adotante:</strong> {{ pedido.adotante }}</p>
+  <p><strong>Situação:</strong> {{ pedido.get_status_display }}</p>
+</div>
+
+<h2>Vistorias</h2>
+{% for v in vistorias %}
+<div class="card">
+  <p>Agendada para {{ v.agendada_para|date:"d/m/Y H:i" }} · voluntário {{ v.voluntario.get_username }}</p>
+  {% if v.tem_parecer %}
+    <p><strong>Parecer:</strong> {{ v.get_parecer_display }}</p>
+    {% if v.observacoes %}<p>{{ v.observacoes }}</p>{% endif %}
+  {% elif eh_voluntario and aguardando %}
+    <form method="post" action="{% url 'vistoria_parecer' v.pk %}">{% csrf_token %}
+      <select name="parecer">
+        {% for valor, rotulo in pareceres %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
+      </select>
+      <textarea name="observacoes" placeholder="Observações"></textarea>
+      <button class="btn" type="submit">Registrar parecer</button>
+    </form>
+  {% else %}
+    <p>Parecer ainda não registrado.</p>
+  {% endif %}
+</div>
+{% empty %}
+<p>Nenhuma vistoria agendada.</p>
+{% endfor %}
+
+{% if eh_voluntario %}
+<form method="post" action="{% url 'vistoria_agendar' pedido.pk %}" class="card">{% csrf_token %}
+  <label>Agendar vistoria: <input type="datetime-local" name="agendada_para" required></label>
+  <button class="btn" type="submit">Agendar</button>
+</form>
+{% endif %}
+
+{% if eh_coordenador %}
+<div class="card">
+  {% if aguardando %}
+    <form method="post" action="{% url 'pedido_aprovar' pedido.pk %}" style="display:inline">{% csrf_token %}<button class="btn" type="submit">Aprovar</button></form>
+    <form method="post" action="{% url 'pedido_negar' pedido.pk %}" style="display:inline">{% csrf_token %}<button class="btn perigo" type="submit">Negar</button></form>
+  {% endif %}
+  {% if pedido.status == "aprovado" %}
+    <form method="post" action="{% url 'pedido_concluir' pedido.pk %}">{% csrf_token %}<button class="btn" type="submit">Concluir adoção</button></form>
+  {% endif %}
+</div>
+{% endif %}
+<p><a href="{% url 'pedido_lista' %}">← Voltar aos pedidos</a></p>
+{% endblock %}
