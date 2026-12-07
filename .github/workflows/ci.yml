@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  esteira:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # necessário para listar commits do intervalo
+
+      - uses: astral-sh/setup-uv@v5
+
+      - run: uv python install 3.12
+
+      - run: uv sync --locked
+
+      - name: Instalar ferramentas
+        run: |
+          uv tool install pre-commit
+          uv tool install conventional-pre-commit
+
+      # Roda ruff, pip-audit, django check, migrations e cobertura.
+      # NÃO roda o hook commit-msg: por isso o passo seguinte.
+      - name: Hooks de arquivo
+        run: pre-commit run --all-files
+
+      - name: Validar mensagens de commit (Conventional Commits)
+        run: |
+          ZERO=0000000000000000000000000000000000000000
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event.before }}" = "$ZERO" ]; then
+            RANGE="${{ github.sha }}~1..${{ github.sha }}"
+          else
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+          fi
+          echo "Intervalo: $RANGE"
+          fail=0
+          for sha in $(git rev-list --no-merges "$RANGE"); do
+            git log -1 --format=%B "$sha" > /tmp/msg.txt
+            if ! conventional-pre-commit feat fix docs style refactor perf test build ci chore revert /tmp/msg.txt; then
+              echo "::error::Commit fora do padrão: $sha"
+              fail=1
+            fi
+          done
+          exit $fail
+
+      - name: Testes embaralhados
+        run: uv run manage.py test --shuffle
+
+      - name: Cobertura
+        run: |
+          uv run coverage run manage.py test
+          uv run coverage report | tee coverage.txt
+          { echo '### Cobertura'; echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage.txt
